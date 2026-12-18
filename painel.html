@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel da equipe</title>
+<style>
+:root{--b:#0B2545;--o:#F57C00;--g:#F2F4F7;--m:#667085}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2733;background:var(--g)}
+header{background:var(--b);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header small{display:block;opacity:.75}
+main{max-width:720px;margin:0 auto;padding:14px 12px 60px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tab{flex:none;padding:10px 14px;border:0;border-radius:12px;background:#fff;color:var(--b);font:inherit;font-weight:700;cursor:pointer}
+.tab.on{background:var(--o);color:#fff}
+.c{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.c h3{margin:0;color:var(--b)}.c .t{color:var(--m);font-size:13px}
+.tag{display:inline-block;background:var(--g);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;color:var(--b);margin-left:6px}
+.tag.v{background:#FFE8CC;color:#B54708}
+dl{margin:10px 0;font-size:14px}dt{color:var(--m);margin-top:6px}dd{margin:0}
+.b,.l{display:inline-block;padding:11px 16px;border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;margin:4px 6px 0 0}
+.b{background:var(--o);color:#fff}.l{background:var(--g);color:var(--b)}
+input,select,textarea{width:100%;padding:12px;border:2px solid #D0D5DD;border-radius:12px;font:inherit;margin:4px 0 8px}
+#login{max-width:380px;margin:60px auto;padding:20px;background:#fff;border-radius:16px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--b);color:#fff;padding:12px 18px;border-radius:14px;display:none;z-index:9;max-width:90%}
+.e{color:#B42318;min-height:20px}
+</style></head><body>
+<div id="login"><h2 style="margin-top:0;color:var(--b)">Painel da equipe</h2>
+<input id="em" type="email" placeholder="E-mail" autocomplete="username">
+<input id="pw" type="password" placeholder="Senha" autocomplete="current-password" onkeydown="event.key=='Enter'&&entrar()">
+<div class="e" id="le"></div><button class="b" style="width:100%" onclick="entrar()">Entrar</button></div>
+<div id="app" hidden>
+<header><div><b id="me"></b><small id="pp"></small></div><button class="l" onclick="sair()">Sair</button></header>
+<main><div class="tabs" id="tabs"></div><div id="list"></div></main></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL='',SB_KEY=''; // cole aqui a URL e a chave pública (anon/publishable) do Supabase
+const $=s=>document.querySelector(s);
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const db=supabase.createClient(SB_URL||'https://x.supabase.co',SB_KEY||'x');
+let me,rows=[],tab='fila',seen=null,actx;
+const ST={atendimento:'Em atendimento',orcamento_enviado:'Orçamento enviado',fechada:'Fechada',perdida:'Perdida'};
+const fila=()=>rows.filter(r=>r.enviado_em&&!r.vendedor_id);
+const inc=()=>rows.filter(r=>!r.enviado_em&&!r.vendedor_id&&Date.now()-new Date(r.atualizado_em)>18e5);
+const meus=()=>rows.filter(r=>r.vendedor_id==me.id);
+const todos=()=>rows.filter(r=>r.vendedor_id);
+const ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'agora':m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',4000)};
+document.addEventListener('click',()=>{actx=actx||new AudioContext();actx.resume()});
+function ping(){try{const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.3,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.9);o.start();o.stop(actx.currentTime+.9)}catch(e){}toast('Novo pedido na fila!')}
+async function entrar(){const{error}=await db.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)return $('#le').textContent='E-mail ou senha incorretos.';init()}
+async function sair(){await db.auth.signOut();location.reload()}
+async function init(){const{data:{session}}=await db.auth.getSession();if(!session)return;
+const{data}=await db.from('perfis').select('*').eq('id',session.user.id).maybeSingle();
+if(!data||!data.ativo){await db.auth.signOut();return $('#le').textContent='Este usuário não tem acesso ao painel.'}
+me=data;$('#login').hidden=true;$('#app').hidden=false;$('#me').textContent=me.nome;$('#pp').textContent=me.papel=='admin'?'Administrador':'Vendedor';
+await load();db.channel('o').on('postgres_changes',{event:'*',schema:'public',table:'orcamentos'},()=>load(1)).subscribe();setInterval(draw,6e4)}
+async function load(al){const{data}=await db.from('orcamentos').select('*').order('atualizado_em',{ascending:false}).limit(500);rows=data||[];
+const ids=new Set(fila().map(r=>r.id));if(al&&seen&&[...ids].some(i=>!seen.has(i)))ping();seen=ids;draw()}
+function draw(){const T=[['fila','Fila',fila()],['inc','Incompletos',inc()],['meus','Meus pedidos',meus()]];if(me.papel=='admin')T.push(['todos','Todos aceitos',todos()]);
+$('#tabs').innerHTML=T.map(t=>`<button class="tab${tab==t[0]?' on':''}" onclick="tab='${t[0]}';draw()">${t[1]} (${t[2].length})</button>`).join('');
+const L=(T.find(t=>t[0]==tab)||T[0])[2];document.title='('+fila().length+') Painel';
+$('#list').innerHTML=L.length?L.map(card).join(''):'<p style="text-align:center;color:var(--m)">Nada por aqui.</p>'}
+const fd=d=>d?String(d).split('-').reverse().join('/'):'';
+function card(r){const d=r.dados||{},el=d.elementos||[],f=d.fck||[],v=r.tipo=='visita',x=d.orcamento||{};
+const D=v?[['Obra',E(d.endereco)],['Melhor dia',E(d.quando)],['Obs.',E(d.obs)]]:[['Elementos',el.map((q,i)=>E(q)+' · '+E(f[i]||'resistência a definir')).join('<br>')],['Outro',E(d.outro)],['Volume',d.volume?String(d.volume).replace('.',',')+' m³':''],['Obra',E(d.endereco)],['Acesso',E((d.acesso||'')+(d.obs_acesso?' · '+d.obs_acesso:''))],['Bomba',E(d.bomba)],['Data',E(fd(d.data)+' '+(d.periodo||''))],['Parou em',r.enviado_em?'':E(d.etapa)]];
+const first=(r.nome||'').split(' ')[0];let n=(r.whatsapp||'').replace(/\D/g,'');if(n.length<12)n='55'+n;
+const txt=r.enviado_em||v?`Oi, ${first}, aqui é ${me.nome}. Recebi seu pedido de ${v?'visita técnica':'orçamento de concreto'}. Posso ajudar?`:`Oi, ${first}, vi que você começou um orçamento de concreto. Posso ajudar?`;
+const wa=`<a class="l" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(txt)}">WhatsApp</a>`;
+let act;if(!r.vendedor_id)act=`<button class="b" onclick="acc('${r.id}')">Aceitar</button>${wa}`;
+else if(r.vendedor_id==me.id||me.papel=='admin')act=`<select id="s${r.id}">${Object.keys(ST).map(k=>`<option value="${k}"${r.status==k?' selected':''}>${ST[k]}</option>`).join('')}</select><textarea id="o${r.id}" rows="2" placeholder="Observações">${E(r.obs)}</textarea><button class="b" onclick="sal('${r.id}')">Salvar</button>${wa}<button class="l" onclick="dev('${r.id}')">Devolver à fila</button>`;
+else act=wa;
+return `<div class="c"><h3>${E(r.nome)}<span class="tag${v?' v':''}">${v?'Visita técnica':'Orçamento'}</span></h3><div class="t">${E(r.whatsapp)} · há ${ago(r.atualizado_em)}${r.vendedor_nome?' · aceito por <b>'+E(r.vendedor_nome)+'</b>':''}</div><dl>${D.filter(q=>q[1]&&q[1].trim()).map(q=>`<dt>${q[0]}</dt><dd>${q[1]}</dd>`).join('')}</dl>${act}</div>`}
+async function acc(id){const{data}=await db.rpc('aceitar',{p_id:id});toast(data?'Pedido aceito. Ele está em Meus pedidos.':'Outro vendedor já aceitou este pedido.');load()}
+async function dev(id){if(!confirm('Devolver este pedido à fila?'))return;const{data}=await db.rpc('devolver',{p_id:id});toast(data?'Pedido devolvido à fila.':'Não foi possível devolver.');load()}
+async function sal(id){const{data}=await db.rpc('mudar_status',{p_id:id,p_status:$('#s'+id).value,p_obs:$('#o'+id).value});toast(data?'Salvo.':'Não foi possível salvar.');load()}
+init();
+</script></body></html>

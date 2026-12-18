@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orçamento de concreto</title>
+<style>
+:root{--b:#0B2545;--o:#F57C00;--g:#F2F4F7;--t:#1d2733;--m:#667085}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--t);background:#fff}
+header{background:var(--b);color:#fff;padding:12px 16px;text-align:center;font-weight:700}
+header small{display:block;font-weight:400;opacity:.75;font-size:12px}
+.bar{height:6px;background:var(--g)}.bar i{display:block;height:100%;width:0;background:var(--o);transition:width .4s}
+main{max-width:600px;margin:0 auto;padding:20px 16px 190px}
+h1{font-size:22px;line-height:1.25;color:var(--b);margin:8px 0 4px}
+.s{color:var(--m);margin:0 0 16px}
+.view{animation:f .3s}@keyframes f{from{opacity:0;transform:translateY(8px)}}
+.card{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid var(--g);border-radius:16px;padding:12px;margin:0 0 10px;font:inherit;color:inherit;cursor:pointer;transition:.2s}
+.card:hover,.card.on{border-color:var(--o);background:#FFF6EC}
+.ic{flex:none;width:56px;height:56px;border-radius:14px;background:var(--g);display:grid;place-items:center;font-size:26px;font-weight:700;color:var(--b)}
+.card b{display:block;color:var(--b)}.card small{color:var(--m)}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:var(--o);color:#fff;font-weight:700;font-size:17px;font-family:inherit;cursor:pointer;margin-top:14px}
+.btn.sec{background:var(--g);color:var(--b)}
+.bk{display:inline-block;background:var(--g);border:2px solid var(--b);color:var(--b);border-radius:12px;padding:10px 18px;margin-bottom:14px;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer}
+label{display:block;font-weight:600;font-size:14px;margin-top:8px}
+input,select,textarea{width:100%;padding:14px;border:2px solid #D0D5DD;border-radius:12px;font:inherit;margin:4px 0 8px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--o)}
+.err{color:#B42318;font-size:14px;min-height:20px}
+.ill{background:var(--g);border-radius:16px;padding:8px;margin-bottom:14px}.ill svg{display:block;width:100%;height:240px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chip{padding:10px 14px;border:2px solid #D0D5DD;border-radius:12px;background:#fff;color:var(--b);font:inherit;font-weight:600;cursor:pointer}.chip.on{background:var(--o);border-color:var(--o);color:#fff}
+.box{background:var(--g);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:15px}
+.rh{display:flex;justify-content:space-between}.rh a{color:var(--o);font-weight:700;cursor:pointer}
+.vol{text-align:center;background:var(--b);color:#fff;border-radius:16px;padding:16px;margin:12px 0}
+.vol strong{display:block;font-size:32px}
+.fab{position:fixed;right:12px;bottom:12px;z-index:5;max-width:236px;display:flex;gap:8px;align-items:flex-start;background:var(--o);color:#fff;border:0;border-radius:16px;padding:10px 12px;font:inherit;font-size:12px;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.fab b{display:block;font-size:13px}.fab em{display:block;margin-top:6px;background:#fff;color:var(--o);border-radius:8px;padding:5px;text-align:center;font-style:normal;font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(11,37,69,.6);z-index:10;display:grid;place-items:center;padding:12px}
+.x{position:sticky;top:0;float:right;width:44px;height:44px;border:0;border-radius:50%;background:var(--g);color:var(--b);font-size:22px;font-weight:700;cursor:pointer}.mod{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:520px;max-height:92vh;overflow:auto}
+@media(prefers-reduced-motion:reduce){.view{animation:none}}
+</style></head>
+<body>
+<header>Orçamento de concreto<small id="st"></small></header>
+<div class="bar"><i></i></div>
+<main id="app"></main>
+<button class="fab" onclick="visit()"><span style="font-size:26px">👷</span><span><b>Precisa de ajuda com as medidas?</b>Agende uma visita técnica gratuita!<em>SOLICITAR VISITA</em></span></button>
+<script>
+const WA=''; // WhatsApp da usina com DDI e DDD, ex.: 5511999998888
+const $=s=>document.querySelector(s);
+const num=v=>parseFloat(String(v||'').replace(',','.'));
+const fm=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>d?d.split('-').reverse().join('/'):'';
+const err=m=>{$('#e').textContent=m};
+const C=(c,l,h,e)=>['c','Comprimento',c,e],_=0;
+const CLH=(a,b,c)=>[['c','Comprimento',a[0],a[1]],['l','Largura',b[0],b[1]],['h',c[0],c[1],c[2]]];
+const T={
+laje:['🏠','Laje','Teto ou piso de cima da casa',CLH(['Meça o lado maior, de ponta a ponta.','5,50'],['Meça o lado menor, de ponta a ponta.','3,20'],['Espessura','Altura do concreto. Laje comum: 0,10 a 0,15.','0,10'])],
+piso:['⬜','Piso','Garagem, quintal ou galpão',CLH(['Meça o lado maior, de ponta a ponta.','6,00'],['Meça o lado menor, de ponta a ponta.','4,00'],['Espessura','Altura do concreto. Piso comum: 0,07 a 0,10.','0,08'])],
+escada:['🪜','Escada','Degraus de concreto',[['l','Largura da escada','Meça de um lado ao outro da escada.','1,00'],['n','Quantidade de degraus','Conte todos os degraus.','10'],['p','Profundidade do degrau','A parte onde se pisa, da ponta até o degrau de cima.','0,28'],['e','Altura do degrau','Do piso de um degrau até o piso do próximo.','0,17']]],
+parede:['🧱','Parede','Muro ou parede de concreto',[['c','Comprimento','Meça a parede de ponta a ponta.','8,00'],['h','Altura','Do chão até o topo da parede.','2,50'],['l','Espessura','Quanto a parede é grossa.','0,15']]],
+vigas:['➖','Vigas','Barras horizontais da estrutura',[...CLH(['Meça a viga de ponta a ponta.','4,00'],['Largura da viga.','0,15'],['Altura','Altura da viga.','0,40']),['q','Quantidade','Quantas vigas iguais a esta.','4']]],
+pilares:['🏛️','Pilares','Colunas verticais da estrutura',[['l','Largura','Um dos lados da seção do pilar.','0,20'],['c','Comprimento','O outro lado da seção do pilar.','0,30'],['h','Altura','Do chão até o topo do pilar.','3,00'],['q','Quantidade','Quantos pilares iguais a este.','6']]],
+fundacao:['🧰','Fundação e sapata','Base da obra, abaixo do chão',[...CLH(['Lado maior da sapata ou da vala.','1,20'],['Lado menor da sapata ou da vala.','0,60'],['Altura ou profundidade','Altura do concreto, de baixo para cima.','0,40']),['q','Quantidade','Quantas peças iguais a esta.','1']]],
+calcada:['🚶','Calçada','Passeio ou área externa',CLH(['Meça a calçada de ponta a ponta.','10,00'],['Meça de um lado ao outro.','1,50'],['Espessura','Altura do concreto. Calçada comum: 0,05 a 0,08.','0,07'])],
+outro:['✏️','Outro tipo de concretagem','Descreva o que você precisa',[]]
+};
+T.vigas[3][0][1]='Comprimento';T.vigas[3]=T.vigas[3].map(d=>d);
+const vol=(t,v)=>{const n=k=>num(v[k]);if(t=='escada')return n('l')*n('e')*n('p')*n('n')*(n('n')+1)/2;return T[t][3].reduce((a,d)=>a*n(d[0]),1)};
+const dims=(t,v)=>T[t][3].map(d=>d[1].split(' ')[0]+' '+v[d[0]]).join(' · ');
+const L=i=>i.t=='outro'?'Outro: '+(i.od||''):T[i.t][1]+': '+dims(i.t,i.vals)+' = '+fm(i.v)+' m³';
+let S;try{S=JSON.parse(localStorage.getItem('orc'))}catch(e){}
+S=S||{};S.s=S.s||'type';S.mi=S.mi||0;S.vals=S.vals||{};S.items=S.items||[];S.addr=S.addr||{};S.h=S.h||[];S.fk=S.fk||[];
+const save=()=>{try{localStorage.setItem('orc',JSON.stringify(S))}catch(e){}};
+const SB_URL='',SB_KEY=''; // cole aqui a URL e a chave pública (anon/publishable) do Supabase
+S.id=S.id||(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16)));
+async function rpc(fn,a){if(!SB_URL)return 0;try{return(await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(a)})).ok}catch(e){return 0}}
+const snap=()=>({etapa:S.s,volume:+tot().toFixed(2),elementos:S.items.concat(cur()).map(L),outro:S.type=='outro'?S.od:null,fck:S.fk,endereco:addrTxt(),acesso:S.access,obs_acesso:S.an,bomba:S.pump,data:S.date,periodo:S.per});
+const sync=env=>(S.name&&(S.wa||'').replace(/\D/g,'').length>=10)?rpc('salvar_rascunho',{p_id:S.id,p_nome:S.name,p_whats:S.wa,p_email:S.email||null,p_dados:snap(),p_enviar:!!env}):0;
+const go=(s,x)=>{S.h.push(S.s);Object.assign(S,x||{},{s});save();sync();draw();scrollTo(0,0)};
+const nxt=d=>{if(S.ret){S.ret=0;go('review')}else go(d)};
+const edit=s=>{S.ret=1;go(s)};
+function back(){if(S.s=='measure'&&S.mi>0){S.mi--;save();return draw()}S.s=S.h.pop()||'type';save();draw();scrollTo(0,0)}
+const hb=()=>S.h.length?'<button class="bk" onclick="back()">← Voltar</button>':'';
+const cur=()=>S.cur&&S.type!='outro'?[{t:S.type,vals:S.vals,v:vol(S.type,S.vals)}]:[];
+const els=()=>S.items.concat(S.cur?[S.type=='outro'?{t:'outro',vals:{},v:0}:cur()[0]]:[]);const en=(e,i)=>(e.t=='outro'?'Outro tipo':T[e.t][1])+(els().length>1?' '+(i+1):'');
+const tot=()=>S.items.concat(cur()).reduce((a,i)=>a+i.v,0);
+const addrTxt=()=>{const a=S.addr;return [a.rua,a.num,a.comp,a.bairro,a.cidade,a.cep&&'CEP '+a.cep].filter(Boolean).join(', ')};
+const I=(k,l,v,ph,x,o)=>`<label>${l}</label><input id="${k}" value="${E(v)}" placeholder="${ph}" ${x||''} oninput="${o||'S'}.${k}=this.value;save()">`;
+const opt=(k,v,ic,sub,n)=>`<button class="card${S[k]==v?' on':''}" onclick="pick('${k}','${v}','${n}')"><span class="ic">${ic}</span><span><b>${v}</b><small>${sub||''}</small></span></button>`;
+const pick=(k,v,n)=>{S[k]=v;save();nxt(n)};
+const pickT=k=>{delete S.fk[S.items.length];if(k=='outro'){S.od='';S.ov=''}S.type=k;S.vals={};S.cur=1;S.mi=0;S.ret=0;go(k=='outro'?'other':'measure')};
+const P=(x,y,z)=>[(x-y)*.866,(x+y)*.5-z];
+const pt=a=>P(...a).map(n=>n.toFixed(1)).join(',');
+const sol=b=>{const[x0,x1,y0,y1,z0,z1,c]=b,f=(a,s)=>`<polygon points="${a.map(pt).join(' ')}" fill="${s}" stroke="#0B2545" stroke-width="1.5" stroke-linejoin="round"/>`;
+return f([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],c[0])+f([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],c[1])+f([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],c[2])};
+const pill=(p,t)=>{const w=t.length*7.4+18;return `<rect x="${p[0]-w/2}" y="${p[1]-11}" width="${w}" height="22" rx="11" fill="#F57C00"/><text x="${p[0]}" y="${p[1]+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${t}</text>`};
+const PR={laje:[120,80,14,1],piso:[120,90,8,1],calcada:[150,40,8,1],parede:[130,14,70,1],vigas:[140,24,26,0],pilares:[34,26,100,1],fundacao:[80,50,36,1]};
+const dm=b=>{const[x0,x1,y0,y1,z0,z1]=b;return{c:[[x0,y1+24,z0],[x1,y1+24,z0],[x0,y1,z0],[x1,y1,z0]],l:[[x1+24,y0,z0],[x1+24,y1,z0],[x1,y0,z0],[x1,y1,z0]],h:[[x0,y1+14,z0],[x0,y1+14,z1],[x0,y1,z0],[x0,y1,z1]]}};
+function ill(type,k,lab){const C=['#F1F4F8','#CBD5E1','#A7B6CA'],G=['#EADFCB','#D6C7AB','#C4B293'];let sl=[],D={},pl=[],pts=[],s='';
+const n=5,p=22,e=14,w=64;
+if(type=='escada'){const i=2,xa=(n-1-i)*p,xb=(n-i)*p;
+for(let j=n-1;j>=0;j--)sl.push([(n-1-j)*p,(n-j)*p,0,w,0,(j+1)*e,C]);
+if(k=='n')pl.push([P(n*p/2,w/2,n*e+26),'Conte todos os degraus']);
+else D={l:dm([0,n*p,0,w,0,n*e]).l,p:[[xa,w+14,(i+1)*e],[xb,w+14,(i+1)*e],[xa,w,(i+1)*e],[xb,w,(i+1)*e]],e:[[xb,w+14,i*e],[xb,w+14,(i+1)*e],[xb,w,i*e],[xb,w,(i+1)*e]]}}
+else{const[c,l,h,g]=PR[type];if(g)sl.push([-14,c+14,-14,l+14,-5,0,G]);
+if(k=='q'){for(let j=0;j<3;j++)sl.push([0,c,j*(l+12),j*(l+12)+l,0,h,C]);pl.push([P(c/2,1.5*(l+12),h+26),'Conte as peças iguais'])}
+else{const b=[0,c,0,l,0,h,C];sl.push(b);D=dm(b)}}
+sl.forEach(b=>{for(const x of[b[0],b[1]])for(const y of[b[2],b[3]])for(const z of[b[4],b[5]])pts.push(P(x,y,z))});
+s=sl.map(sol).join('');
+for(const kk in D){const[A,B,A0,B0]=D[kk],on=kk==k,pa=P(...A),pb=P(...B),cl=on?'#F57C00':'#98A2B3';pts.push(pa,pb);
+s+=`<path d="M${pt(A0)}L${pt(A)}M${pt(B0)}L${pt(B)}" stroke="${cl}" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/><path d="M${pt(A)}L${pt(B)}" stroke="${cl}" stroke-width="${on?4:1.5}" fill="none" ${on?'marker-start="url(#a)" marker-end="url(#a)"':''}/>`;
+if(on)pl.push([[(pa[0]+pb[0])/2,(pa[1]+pb[1])/2],lab])}
+if(type=='escada'&&k=='n')for(let j=0;j<n;j++){const q=P((n-j-.5)*p,w/2,(j+1)*e);s+=`<circle cx="${q[0]}" cy="${q[1]}" r="8" fill="#F57C00"/><text x="${q[0]}" y="${q[1]+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${j+1}</text>`}
+pl.forEach(q=>pts.push([q[0][0]-70,q[0][1]-16],[q[0][0]+70,q[0][1]+16]));
+const X=pts.map(q=>q[0]),Y=pts.map(q=>q[1]),x0=Math.min(...X)-8,y0=Math.min(...Y)-8;
+return `<svg viewBox="${x0} ${y0} ${Math.max(...X)+8-x0} ${Math.max(...Y)+8-y0}"><defs><marker id="a" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="#F57C00"/></marker></defs>${s}${pl.map(q=>pill(q[0],q[1])).join('')}</svg>`}
+const rows=()=>{const ln=S.items.map(L).concat(S.cur?[S.type=='outro'?'Outro: '+(S.od||'')+(S.ov?'\nVolume informado: '+S.ov+' m³':''):L(cur()[0])]:[]);
+return [['Concretagem',ln.join('\n')+(tot()>0?'\nVolume estimado: '+fm(tot())+' m³':''),S.type=='outro'?'other':'summary'],['Resistência',els().map((e,i)=>en(e,i)+': '+(S.fk[i]||'—')).join('\n'),'fck'],['Obra',addrTxt(),'addr'],['Acesso',S.access+(S.an?'\nObs.: '+S.an:''),'access'],['Bomba',S.pump,'pump'],['Data desejada',fd(S.date)+' ('+(S.per||'Sem preferência')+')','date'],['Cliente',S.name+' · '+S.wa+(S.email?' · '+S.email:''),'client']]};
+const msg=()=>['*Solicitação de orçamento de concreto*'].concat(rows().map(r=>'*'+r[0]+':* '+r[1].replace(/\n/g,'; ')),'Valores: a confirmar pela equipe').join('\n');
+const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
+function send(){sync(true);window.open(wa(msg()),'_blank');go('done')}
+function nextM(){const d=T[S.type][3][S.mi],k=d[0],el=$('#v'),n=num(el.value);
+if(k=='n'||k=='q'){if(!Number.isInteger(n)||n<1||n>500)return err('Informe um número inteiro, a partir de 1.')}
+else if(!(n>0&&n<=500))return err('Informe uma medida em metros maior que zero. Use vírgula, como em 2,50.');
+S.vals[k]=el.value.trim();save();if(S.mi<T[S.type][3].length-1){S.mi++;save();draw()}else go('summary')}
+function setF(i,v){if(i<0)els().forEach((e,j)=>S.fk[j]=v);else S.fk[i]=v;save();draw()}
+function addMore(){S.items.push({t:S.type,vals:S.vals,v:S.type=='outro'?0:vol(S.type,S.vals),od:S.od,ov:S.ov});S.cur=0;S.vals={};go('type')}
+async function cepIn(el){const d=el.value.replace(/\D/g,'').slice(0,8);el.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d;S.addr.cep=el.value;save();if(d.length<8)return;
+$('#cs').textContent='Buscando endereço…';
+try{const r=await(await fetch('https://viacep.com.br/ws/'+d+'/json/')).json();if(r.erro)throw 0;
+Object.assign(S.addr,{rua:r.logradouro,bairro:r.bairro,cidade:r.localidade+'/'+r.uf});save();
+['rua','bairro','cidade'].forEach(k=>{const e=$('#'+k);if(e)e.value=S.addr[k]||''});
+$('#cs').textContent='Endereço encontrado. Confira e informe o número.'}
+catch(e){const c=$('#cs');if(c)c.textContent='Não encontramos esse CEP. Preencha o endereço manualmente.'}}
+const A=['Acesso fácil|🛣️|Rua larga, pavimentada e com espaço para manobra.','Acesso limitado|🚧|Rua estreita, pouco espaço ou manobra difícil.','Acesso difícil|⛰️|Terreno irregular, subida íngreme ou acesso complicado.'];
+const R={
+type:()=>`<h1>O que você vai concretar?</h1><p class="s">Escolha uma opção. Vamos guiar as medidas passo a passo.</p>`+Object.keys(T).map(k=>`<button class="card${S.type==k?' on':''}" onclick="pickT('${k}')"><span class="ic">${T[k][0]}</span><span><b>${T[k][1]}</b><small>${T[k][2]}</small></span></button>`).join(''),
+other:()=>`${hb()}<h1>O que você deseja concretar?</h1><p class="s">Descreva com suas palavras. Nossa equipe faz o cálculo com você.</p><textarea rows="4" placeholder="Ex.: rampa de garagem com 6 m de comprimento e 3 m de largura" oninput="S.od=this.value;save()">${E(S.od)}</textarea>${I('ov','Volume em m³, se você souber (opcional)',S.ov,'Ex.: 4,5','inputmode="decimal"')}<div class="err" id="e"></div><button class="btn" onclick="if((S.od||'').trim().length<3)return err('Descreva o que deseja concretar.');nxt('fck')">Continuar</button>`,
+measure:()=>{const m=T[S.type][3],d=m[S.mi],k=d[0],q=k=='n'||k=='q';
+return `${hb()}<p class="s" style="margin:0">${T[S.type][1]} · medida ${S.mi+1} de ${m.length}</p><h1>${d[1]}</h1><p class="s">${d[2]}</p><div class="ill">${ill(S.type,k,d[1].split(' ')[0])}</div><label>${d[1]} ${q?'(quantidade)':'(em metros)'}</label><input id="v" inputmode="${q?'numeric':'decimal'}" value="${E(S.vals[k])}" placeholder="Exemplo: ${d[3]}" onkeydown="event.key=='Enter'&&nextM()"><div class="err" id="e"></div><button class="btn" onclick="nextM()">Continuar</button><button class="btn sec" onclick="visit()">Não sei medir. Quero visita técnica</button>`},
+summary:()=>`${hb()}<h1>Resumo das medidas</h1><p class="s">Confira se está tudo certo.</p>`+S.items.concat(cur()).map(i=>`<div class="box"><b>${T[i.t][1]}</b><br>${E(dims(i.t,i.vals))}<br>= ${fm(i.v)} m³</div>`).join('')+`<div class="vol"><small>Volume estimado</small><strong>${fm(tot())} m³</strong></div><p class="s">Este volume depende das medidas informadas e pode precisar de validação técnica pela nossa equipe. Nenhuma margem de segurança foi adicionada.${S.items.concat(cur()).some(i=>i.t=='escada')?' A escada foi calculada com degraus maciços.':''}</p><button class="btn" onclick="nxt('fck')">Está certo, continuar</button><button class="btn sec" onclick="addMore()">+ Adicionar outro elemento</button>`,
+fck:()=>{const o=['20 MPa','25 MPa','30 MPa','35 MPa','Não sei'],ch=(i,f)=>o.map(v=>`<button class="chip${i>=0&&S.fk[i]==v?' on':''}" onclick="setF(${i},'${v}')">${v}</button>`).join('');
+return `${hb()}<h1>Qual resistência de concreto você precisa?</h1><p class="s">Cada elemento pode ter a sua. Ela deve seguir o projeto estrutural ou a orientação do responsável técnico. Se não souber, escolha Não sei e nossa equipe ajuda.</p>`+(els().length>1?`<div class="box"><b>Mesma resistência para todos</b><div class="chips">${ch(-1)}</div></div>`:'')+els().map((e,i)=>`<div class="box"><b>${en(e,i)}</b>${e.t!='outro'?'<br><small>'+E(dims(e.t,e.vals))+'</small>':''}<div class="chips">${ch(i)}</div></div>`).join('')+`<div class="err" id="e"></div><button class="btn" onclick="if(els().some((e,i)=>!S.fk[i]))return err('Escolha a resistência de cada elemento.');nxt('client')">Continuar</button>`},
+addr:()=>`${hb()}<h1>Onde será feita a concretagem?</h1><p class="s">Informe o CEP e completamos o endereço para você.</p><label>CEP</label><input id="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" value="${E(S.addr.cep)}" oninput="cepIn(this)"><div class="s" id="cs" style="margin:0"></div>${I('rua','Endereço',S.addr.rua,'Rua, avenida…','','S.addr')}${I('num','Número',S.addr.num,'Ex.: 120 ou s/n','','S.addr')}${I('comp','Complemento (opcional)',S.addr.comp,'Lote, quadra, referência…','','S.addr')}${I('bairro','Bairro',S.addr.bairro,'','','S.addr')}${I('cidade','Cidade/UF',S.addr.cidade,'','','S.addr')}<div class="err" id="e"></div><button class="btn" onclick="const a=S.addr;if((a.cep||'').length<9)return err('Informe o CEP completo.');if(!a.rua||!a.num||!a.cidade)return err('Preencha endereço, número e cidade.');nxt('access')">Continuar</button>`,
+access:()=>`${hb()}<h1>Como é o acesso até sua obra?</h1><p class="s">Nossa equipe vai verificar a possibilidade de entrega. Nenhuma taxa é aplicada automaticamente.</p>`+A.map(a=>{const[t,i,d]=a.split('|');return `<button class="card${S.access==t?' on':''}" onclick="S.access='${t}';save();draw()"><span class="ic">${i}</span><span><b>${t}</b><small>${d}</small></span></button>`}).join('')+`<label>Observação (opcional)</label><textarea rows="2" placeholder="Ex.: portão de 3 m, rua sem saída…" oninput="S.an=this.value;save()">${E(S.an)}</textarea><div class="err" id="e"></div><button class="btn" onclick="if(!S.access)return err('Escolha como é o acesso.');nxt('pump')">Continuar</button>`,
+pump:()=>`${hb()}<h1>Você vai precisar de bomba de concreto?</h1><p class="s">A necessidade e a disponibilidade são confirmadas pela nossa equipe.</p>`+opt('pump','Preciso de bomba','🏗️','Caminhão-bomba lançando o concreto até o local.','date')+opt('pump','Não preciso de bomba','🚚','Caminhão-betoneira descarregando direto.','date')+opt('pump','Não sei, preciso de orientação','❓','Nossa equipe ajuda você a decidir.','date'),
+date:()=>`${hb()}<h1>Para quando você precisa do concreto?</h1><p class="s">A data é uma solicitação e depende de confirmação da nossa equipe.</p><input type="date" min="${new Date().toISOString().slice(0,10)}" value="${E(S.date)}" onchange="S.date=this.value;save()"><label>Período preferido</label><select onchange="S.per=this.value;save()">${['Manhã','Tarde','Sem preferência'].map(o=>`<option${S.per==o?' selected':''}>${o}</option>`).join('')}</select><div class="err" id="e"></div><button class="btn" onclick="if(!S.date||S.date<new Date().toISOString().slice(0,10))return err('Escolha uma data a partir de hoje.');S.per=S.per||'Manhã';nxt('review')">Continuar</button>`,
+client:()=>`${hb()}<h1>Como podemos te chamar?</h1><p class="s">Só o necessário para a equipe falar com você. Ao continuar, você autoriza nossa equipe a entrar em contato pelo WhatsApp sobre este orçamento.</p>${I('name','Nome completo',S.name,'Seu nome','autocomplete="name"')}${I('wa','WhatsApp',S.wa,'(00) 00000-0000','inputmode="tel" autocomplete="tel"')}${I('email','E-mail (opcional)',S.email,'voce@email.com','inputmode="email"')}<div class="err" id="e"></div><button class="btn" onclick="if((S.name||'').trim().length<3)return err('Informe seu nome completo.');if((S.wa||'').replace(/\\D/g,'').length<10)return err('Informe o WhatsApp com DDD.');nxt('addr')">Continuar</button>`,
+review:()=>`${hb()}<h1>Revise sua solicitação</h1><p class="s">Toque em Corrigir para alterar qualquer resposta.</p>`+rows().map(r=>`<div class="box"><div class="rh"><b>${r[0]}</b><a onclick="edit('${r[2]}')">Corrigir</a></div>${E(r[1]).replace(/\n/g,'<br>')}</div>`).join('')+`<div class="box"><b>Valores</b><br>Valor do concreto: a confirmar<br>Valor da entrega: a confirmar<br>Valor total estimado: a confirmar<br><small>A equipe comercial calcula os valores com base no volume, na resistência, na entrega e na bomba.</small></div><button class="btn" onclick="send()">Enviar solicitação</button>`,
+done:()=>`<h1>Solicitação pronta</h1><p class="s">Abrimos o WhatsApp com o resumo do seu orçamento. Toque em enviar por lá para concluir.</p><button class="btn" onclick="send()">Abrir o WhatsApp novamente</button><button class="btn sec" onclick="try{localStorage.removeItem('orc')}catch(e){}location.reload()">Fazer nova solicitação</button>`
+};
+function draw(){if(!R[S.s]||(S.s=='measure'&&!T[S.type]))S.s='type';
+const st={type:1,other:1,measure:2,summary:2,fck:3,client:4,addr:5,access:6,pump:7,date:8,review:9,done:10}[S.s];
+$('#app').innerHTML='<div class="view">'+R[S.s]()+(S.h.length&&S.s!='done'?'<button class="btn sec" onclick="back()">← Voltar</button>':'')+'</div>';$('.bar i').style.width=st*10+'%';$('#st').textContent='Etapa '+st+' de 10'}
+function visit(){if($('.ov'))return;const m=document.createElement('div');m.onclick=e=>{if(e.target==m)m.remove()};m.className='ov';
+m.innerHTML=`<div class="mod"><button class="x" aria-label="Fechar" onclick="this.closest('.ov').remove()">✕</button><h1>Visita técnica gratuita</h1><p class="s">Não sabe calcular o volume de concreto? Nossa equipe pode ir até sua obra gratuitamente para ajudar com as medidas. A visita está sujeita a agendamento e confirmação.</p><input id="vn" placeholder="Nome" value="${E(S.name)}"><input id="vw" inputmode="tel" placeholder="WhatsApp" value="${E(S.wa)}"><input id="va" placeholder="Endereço da obra" value="${E(addrTxt())}"><input id="vd" placeholder="Melhor dia ou período"><textarea id="vo" rows="2" placeholder="Observações"></textarea><div class="err" id="ve"></div><button class="btn" onclick="sendV()">Solicitar visita</button><button class="btn sec" onclick="this.closest('.ov').remove()">Fechar e voltar ao orçamento</button></div>`;document.body.appendChild(m)}
+function sendV(){const g=i=>$('#'+i).value.trim();if(g('vn').length<3||g('vw').replace(/\D/g,'').length<10)return $('#ve').textContent='Informe seu nome e o WhatsApp com DDD.';
+const t=['*Pedido de visita técnica gratuita*','Nome: '+g('vn'),'WhatsApp: '+g('vw'),'Obra: '+g('va'),'Melhor dia/período: '+g('vd'),'Obs.: '+g('vo')].join('\n');
+rpc('pedir_visita',{p_nome:g('vn'),p_whats:g('vw'),p_end:g('va'),p_quando:g('vd'),p_obs:g('vo'),p_dados:snap()});window.open(wa(t),'_blank');document.querySelector('.ov').remove()}
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){const o=$('.ov');if(o)o.remove()}});
+draw();
+</script></body></html>
